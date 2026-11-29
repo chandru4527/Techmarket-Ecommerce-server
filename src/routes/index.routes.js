@@ -2,9 +2,9 @@ import { Router } from "express";
 
 // Routes
 import authRoutes from "./auth.routes.js";
-// import adminRoutes from "./admin/admin.index.routes.js";
+import adminRoutes from "./admin.routes.js";
 import userRoutes from './user.routes.js';
-// import mediaRoutes from "./media.routes.js";
+import mediaRoutes from "./media.routes.js";
 
 const router = Router();
 
@@ -20,12 +20,12 @@ router.route("/").get((req, res) => {
 router.use("/auth", authRoutes);
 
 // Admin routes
-// router.use("/admin", adminRoutes);
+router.use("/admin", adminRoutes);
 
 // User routes
 router.use("/user", userRoutes)
 
 // Media routes
-// router.use("/media", mediaRoutes);
+router.use("/media", mediaRoutes);
 
 export default router;

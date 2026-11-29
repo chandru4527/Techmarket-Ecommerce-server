@@ -1,15 +1,15 @@
 import { Router } from "express";
-// import { protect } from "../../middleware/auth.middleware.js";
-// import { adminOnly } from "../../middleware/admin.middleware.js";
+import { authMiddleware } from "../middleware/auth.middleware.js";
+import { adminMiddleware } from "../middleware/admin.middleware.js";
 
 // import { getDashboardStats } from "../../controllers/admin/dashboard.controller.js";
 // import { getAllUsers, updateUser, deleteUser } from '../../controllers/admin/users.controller.js';
-// import { createBanner, getBanners, updateBanner, deleteBanner } from '../../controllers/admin/banners.controller.js';
+import { createBanner, getBanners, updateBanner, deleteBanner } from '../controllers/admin/banners.controller.js';
 
 const router = Router();
 
 // Protect every admin endpoint
-// router.use(protect, adminOnly);
+router.use(authMiddleware);
 
 // Dashboard
 // router.route("/dashboard").get(getDashboardStats);
@@ -21,13 +21,13 @@ const router = Router();
 //     .patch(updateUser)
 //     .delete(deleteUser)
 
-// banners
-// router.route("/banners")
-//     .get(getBanners)
-//     .post(createBanner)
+// Banners
+router.route("/banners")
+    .get(adminMiddleware("banners"), getBanners)
+    .post(adminMiddleware("banners"), createBanner);
 
-// router.route("/banners/:id")
-//     .patch(updateBanner)
-//     .delete(deleteBanner)
+router.route("/banners/:id")
+    .patch(adminMiddleware("banners"), updateBanner)
+    .delete(adminMiddleware("banners"), deleteBanner);
 
-// export default router;
+export default router;

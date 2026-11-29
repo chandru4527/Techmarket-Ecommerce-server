@@ -6,7 +6,7 @@ const uploadToCloudinary = (file) => {
     return new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
             {
-                folder: "uploads",
+                folder: "Teckmarket/uploads",
                 resource_type: "image",
             },
             (error, result) => {
