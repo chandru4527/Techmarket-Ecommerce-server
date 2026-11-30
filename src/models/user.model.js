@@ -43,7 +43,7 @@ const userSchema = new mongoose.Schema(
         profileImage: {
             url: {
                 type: String,
-                default: "https://res.cloudinary.com/dhlflr2cc/image/upload/v1795767305/profile_vtxb82.webp"
+                default: "https://res.cloudinary.com/dhlflr2cc/image/upload/v1795960384/prifile2_xtilzh.webp"
             },
             publicId: {
                 type: String,

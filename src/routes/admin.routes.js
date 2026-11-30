@@ -3,7 +3,7 @@ import { authMiddleware } from "../middleware/auth.middleware.js";
 import { adminMiddleware } from "../middleware/admin.middleware.js";
 
 // import { getDashboardStats } from "../../controllers/admin/dashboard.controller.js";
-// import { getAllUsers, updateUser, deleteUser } from '../../controllers/admin/users.controller.js';
+import { getAllUsers, updateUser, deleteUser } from '../controllers/admin/users.controller.js';
 import { createBanner, getBanners, updateBanner, deleteBanner } from '../controllers/admin/banners.controller.js';
 
 const router = Router();
@@ -15,11 +15,11 @@ router.use(authMiddleware);
 // router.route("/dashboard").get(getDashboardStats);
 
 // Users
-// router.route("/users").get(getAllUsers);
+router.route("/users").get(adminMiddleware("users"), getAllUsers);
 
-// router.route("/users/:id")
-//     .patch(updateUser)
-//     .delete(deleteUser)
+router.route("/users/:id")
+    .patch(adminMiddleware("users"), updateUser)
+    .delete(adminMiddleware("users"), deleteUser)
 
 // Banners
 router.route("/banners")
