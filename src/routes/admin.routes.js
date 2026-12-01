@@ -4,6 +4,10 @@ import { adminMiddleware } from "../middleware/admin.middleware.js";
 
 // import { getDashboardStats } from "../../controllers/admin/dashboard.controller.js";
 import { getAllUsers, updateUser, deleteUser } from '../controllers/admin/users.controller.js';
+import {
+    addProduct, getAllProducts, getProduct, updateProduct, deleteProduct
+} from "../controllers/admin/product.controller.js";
+import { addCategory, getAllCategories, updateCategory, deleteCategory } from "../controllers/admin/category.controller.js";
 import { createBanner, getBanners, updateBanner, deleteBanner } from '../controllers/admin/banners.controller.js';
 
 const router = Router();
@@ -16,16 +20,31 @@ router.use(authMiddleware);
 
 // Users
 router.route("/users").get(adminMiddleware("users"), getAllUsers);
-
 router.route("/users/:id")
     .patch(adminMiddleware("users"), updateUser)
-    .delete(adminMiddleware("users"), deleteUser)
+    .delete(adminMiddleware("users"), deleteUser);
+
+// products
+router.route("/products")
+    .get(adminMiddleware("products"), getAllProducts)
+    .post(adminMiddleware("products"), addProduct);
+router.route("/products/:id")
+    .patch(adminMiddleware("products"), updateProduct)
+    .delete(adminMiddleware("products"), deleteProduct);
+
+
+// categories
+router.route("/categories")
+    .get(adminMiddleware("categories"), getAllCategories)
+    .post(adminMiddleware("categories"), addCategory);
+router.route("/categories/:id")
+    .patch(adminMiddleware("categories"), updateCategory)
+    .delete(adminMiddleware("categories"), deleteCategory);
 
 // Banners
 router.route("/banners")
     .get(adminMiddleware("banners"), getBanners)
     .post(adminMiddleware("banners"), createBanner);
-
 router.route("/banners/:id")
     .patch(adminMiddleware("banners"), updateBanner)
     .delete(adminMiddleware("banners"), deleteBanner);

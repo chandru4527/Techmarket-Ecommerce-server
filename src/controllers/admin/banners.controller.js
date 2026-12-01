@@ -21,6 +21,7 @@ export const createBanner = asyncHandler(async (req, res) => {
     });
 });
 
+// get banner
 export const getBanners = asyncHandler(async (req, res) => {
     const { search, status } = req.query;
 
@@ -47,6 +48,7 @@ export const getBanners = asyncHandler(async (req, res) => {
     });
 });
 
+// get single banner 
 export const getBannerById = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
@@ -66,6 +68,7 @@ export const getBannerById = asyncHandler(async (req, res) => {
     });
 });
 
+// update banner
 export const updateBanner = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
@@ -90,6 +93,7 @@ export const updateBanner = asyncHandler(async (req, res) => {
     });
 });
 
+// delete banner
 export const deleteBanner = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
@@ -109,6 +113,7 @@ export const deleteBanner = asyncHandler(async (req, res) => {
     });
 });
 
+// get active banner
 export const getActiveBanners = asyncHandler(async (req, res) => {
 
     const banners = await Banners.find({ isActive: true })

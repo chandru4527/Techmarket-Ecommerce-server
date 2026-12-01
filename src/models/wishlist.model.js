@@ -1,21 +1,25 @@
 import mongoose from "mongoose";
 
-const wishlistSchema = new mongoose.Schema(
-  {
+const { Schema, model } = mongoose;
+
+const wishlistSchema = new Schema({
     user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-      unique: true,
+        type: Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+        unique: true
     },
     products: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Product",
-      },
-    ],
-  },
-  { timestamps: true }
-);
+        {
+            type: Schema.Types.ObjectId,
+            ref: "Product"
+        }
+    ]
+}, {
+    timestamps: true,
+    versionKey: false
+});
 
-export default mongoose.model("Wishlist", wishlistSchema);
+const Wishlists = model("Wishlist", wishlistSchema);
+
+export default Wishlists;

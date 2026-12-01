@@ -1,29 +1,38 @@
 import mongoose from "mongoose";
 
-const cartSchema = new mongoose.Schema(
-  {
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-      unique: true,
-    },
-    items: [
-      {
-        product: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "Product",
-          required: true,
-        },
-        quantity: {
-          type: Number,
-          default: 1,
-          min: 1,
-        },
-      },
-    ],
-  },
-  { timestamps: true }
-);
+const { Schema, model } = mongoose;
 
-export default mongoose.model("Cart", cartSchema);
+const cartSchema = new Schema({
+  user: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+    unique: true
+  },
+  items: [
+    {
+      product: {
+        type: Schema.Types.ObjectId,
+        ref: "Product",
+        required: true
+      },
+      quantity: {
+        type: Number,
+        required: true,
+        default: 1,
+        min: 1
+      },
+      addedAt: {
+        type: Date,
+        default: Date.now
+      }
+    }
+  ]
+}, {
+  timestamps: true,
+  versionKey: false
+});
+
+const Carts = model("Cart", cartSchema);
+
+export default Carts;
