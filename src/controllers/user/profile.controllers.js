@@ -18,30 +18,19 @@ const updateProfileSchema = z.object({
         .trim()
         .min(3, "Name must be at least 3 characters")
         .max(50, "Name cannot exceed 50 characters"),
-
-    userName: z
-        .string()
-        .trim()
-        .min(3, "Username must be at least 3 characters")
-        .max(20, "Username cannot exceed 20 characters")
-        .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers and underscores"),
-
     mobile: z
         .string()
         .trim()
         .regex(/^[0-9]{10}$/, "Mobile number must be 10 digits")
         .or(z.literal(""))
         .optional(),
-
     gender: z
         .enum(["male", "female", "other"])
         .optional(),
-
     dateOfBirth: z
         .string()
         .nullable()
         .optional(),
-
     address: z.object({
         street: z.string().trim().optional(),
         city: z.string().trim().optional(),
@@ -65,39 +54,22 @@ const updatePasswordSchema = z.object({
 
 // update profile
 export const updateProfile = asyncHandler(async (req, res) => {
-    // Zod validation
     const validation = updateProfileSchema.safeParse(req.body);
 
     if (!validation.success) {
         throw new AppError(validation.error.issues[0].message, 400);
     }
 
-    const { name, userName, mobile, gender, dateOfBirth, address, } = validation.data;
+    const { name, mobile, gender, dateOfBirth, address } = validation.data;
 
-    // Find logged-in user
     const user = await Users.findById(req.user._id);
 
-    if (!user || user.isDeleted) {
+    if (!user || !user.isActive) {
         throw new AppError("User not found", 404);
-    }
-
-    // Check username availability
-    const formattedUsername = userName.toLowerCase();
-
-    if (formattedUsername !== user.userName) {
-        const existingUser = await Users.findOne({
-            userName: formattedUsername,
-            _id: { $ne: user._id },
-        });
-
-        if (existingUser) {
-            throw new AppError("Username already exists", 409);
-        }
     }
 
     // Update profile
     user.name = name;
-    user.userName = formattedUsername;
     user.mobile = mobile || "";
     user.gender = gender || "";
     user.dateOfBirth = dateOfBirth || null;
@@ -124,7 +96,6 @@ export const updateProfile = asyncHandler(async (req, res) => {
 
 // update password
 export const updatePassword = asyncHandler(async (req, res) => {
-    // Zod validation
     const validation = updatePasswordSchema.safeParse(req.body);
 
     if (!validation.success) {
@@ -133,10 +104,9 @@ export const updatePassword = asyncHandler(async (req, res) => {
 
     const { currentPassword, newPassword } = validation.data;
 
-    // Find logged-in user
     const user = await Users.findById(req.user._id).select("+password");
 
-    if (!user || user.isDeleted) {
+    if (!user || !user.isActive) {
         throw new AppError("User not found", 404);
     }
 
@@ -157,8 +127,8 @@ export const updatePassword = asyncHandler(async (req, res) => {
     // Hash new password
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
-    // Update password
     user.password = hashedPassword;
+    user.passwordChangedAt = new Date();
 
     await user.save();
 

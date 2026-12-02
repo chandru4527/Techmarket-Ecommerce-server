@@ -9,12 +9,6 @@ const userSchema = new Schema(
             required: [true, "Name is required"],
             trim: true,
         },
-        userName: {
-            type: String,
-            unique: true,
-            lowercase: true,
-            trim: true,
-        },
         email: {
             type: String,
             required: [true, "Email is required"],
@@ -88,17 +82,9 @@ const userSchema = new Schema(
             type: [String],
             default: [],
         },
-        // isEmailVerified: {
-        //     type: Boolean,
-        //     default: false,
-        // },
         isActive: {
             type: Boolean,
             default: true,
-        },
-        isDeleted: {
-            type: Boolean,
-            default: false,
         },
         uid: {
             type: String,

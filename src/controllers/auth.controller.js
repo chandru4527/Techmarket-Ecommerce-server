@@ -22,7 +22,6 @@ const registerSchema = z.object({
     name: z.string().trim().min(3, "Name must be at least 3 characters"),
     email: z.string().trim().email("Invalid email address"),
     password: z.string().min(6, "Password must be at least 6 characters"),
-    // confirmPassword: z.string(),
     termsAccepted: z.boolean().refine((value) => value === true, {
         message: "Please accept the terms and conditions",
     }),
@@ -64,7 +63,8 @@ export const register = asyncHandler(async (req, res) => {
     const { name, email, password } = validation.data;
 
     const existingUser = await Users.findOne({
-        $or: [{ email }],
+        // $or: [{ email }],
+        email,
     });
 
     if (existingUser) {

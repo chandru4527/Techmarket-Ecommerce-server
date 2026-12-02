@@ -1,12 +1,13 @@
 import { Router } from "express";
+
+// middlewares
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import { adminMiddleware } from "../middleware/admin.middleware.js";
 
 // import { getDashboardStats } from "../../controllers/admin/dashboard.controller.js";
 import { getAllUsers, updateUser, deleteUser } from '../controllers/admin/users.controller.js';
-import {
-    addProduct, getAllProducts, getProduct, updateProduct, deleteProduct
-} from "../controllers/admin/product.controller.js";
+import { getAllSubAdmins, createSubAdmin, updateSubAdmin, deleteSubAdmin } from "../controllers/admin/subAdmin.controller.js";
+import { getAllProducts, addProduct, updateProduct, deleteProduct } from "../controllers/admin/product.controller.js";
 import { addCategory, getAllCategories, updateCategory, deleteCategory } from "../controllers/admin/category.controller.js";
 import { createBanner, getBanners, updateBanner, deleteBanner } from '../controllers/admin/banners.controller.js';
 
@@ -23,6 +24,14 @@ router.route("/users").get(adminMiddleware("users"), getAllUsers);
 router.route("/users/:id")
     .patch(adminMiddleware("users"), updateUser)
     .delete(adminMiddleware("users"), deleteUser);
+
+// sub-admins
+router.route("/sub-admins")
+    .get(adminMiddleware("sub-admins"), getAllSubAdmins)
+    .post(adminMiddleware("sub-admins"), createSubAdmin);
+router.route("/sub-admins/:id")
+    .patch(adminMiddleware("sub-admins"), updateSubAdmin)
+    .delete(adminMiddleware("sub-admins"), deleteSubAdmin);
 
 // products
 router.route("/products")
