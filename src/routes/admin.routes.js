@@ -7,7 +7,7 @@ import { adminMiddleware } from "../middleware/admin.middleware.js";
 // import { getDashboardStats } from "../../controllers/admin/dashboard.controller.js";
 import { getAllUsers, updateUser, deleteUser } from '../controllers/admin/users.controller.js';
 import { getAllSubAdmins, createSubAdmin, updateSubAdmin, deleteSubAdmin } from "../controllers/admin/subAdmin.controller.js";
-import { getAllProducts, addProduct, updateProduct, deleteProduct } from "../controllers/admin/product.controller.js";
+import { getAllProducts, addProduct, updateProduct, deleteProduct } from "../controllers/admin/products.controller.js";
 import { addCategory, getAllCategories, updateCategory, deleteCategory } from "../controllers/admin/category.controller.js";
 import { createBanner, getBanners, updateBanner, deleteBanner } from '../controllers/admin/banners.controller.js';
 
