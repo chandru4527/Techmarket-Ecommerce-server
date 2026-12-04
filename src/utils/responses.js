@@ -6,7 +6,7 @@ export const userRes = (user) => ({
     email: user?.email,
     role: user?.role,
     permissions: user?.permissions || [],
-    profileImage: user?.profileImage?.url || "",
+    profileImage: user?.profileImage || "",
     isActive: user?.isActive,
     createdAt: user?.createdAt,
     updatedAt: user?.updatedAt,
@@ -15,4 +15,6 @@ export const userRes = (user) => ({
     lastLogin: user?.lastLogin || null,
     uid: user?.uid || null,
     dateOfBirth: user?.dateOfBirth || null,
+    passwordChangedAt: user?.passwordChangedAt || null,
+    gender: user?.gender || null,
 });

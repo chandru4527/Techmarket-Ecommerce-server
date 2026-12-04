@@ -10,6 +10,7 @@ import { getAllSubAdmins, createSubAdmin, updateSubAdmin, deleteSubAdmin } from 
 import { getAllProducts, addProduct, updateProduct, deleteProduct } from "../controllers/admin/products.controller.js";
 import { addCategory, getAllCategories, updateCategory, deleteCategory } from "../controllers/admin/category.controller.js";
 import { createBanner, getBanners, updateBanner, deleteBanner } from '../controllers/admin/banners.controller.js';
+import { updateProfile, updatePassword } from "../controllers/admin/adminProfile.controller.js"
 
 const router = Router();
 
@@ -41,7 +42,6 @@ router.route("/products/:id")
     .patch(adminMiddleware("products"), updateProduct)
     .delete(adminMiddleware("products"), deleteProduct);
 
-
 // categories
 router.route("/categories")
     .get(adminMiddleware("categories"), getAllCategories)
@@ -57,5 +57,8 @@ router.route("/banners")
 router.route("/banners/:id")
     .patch(adminMiddleware("banners"), updateBanner)
     .delete(adminMiddleware("banners"), deleteBanner);
+
+router.route("/profile").patch(adminMiddleware("profile"), updateProfile);
+router.route("/change-password").patch(adminMiddleware("profile"), updatePassword);
 
 export default router;

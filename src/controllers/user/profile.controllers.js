@@ -22,8 +22,7 @@ const updateProfileSchema = z.object({
         .string()
         .trim()
         .regex(/^[0-9]{10}$/, "Mobile number must be 10 digits")
-        .or(z.literal(""))
-        .optional(),
+        .or(z.literal("")),
     gender: z
         .enum(["male", "female", "other"])
         .optional(),

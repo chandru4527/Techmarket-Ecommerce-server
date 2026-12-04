@@ -1,7 +1,13 @@
 import { Router } from "express";
+
+// middleware
 import { authMiddleware } from "../middleware/auth.middleware.js";
+
+// controllers
 import { updateProfile, updatePassword} from "../controllers/user/profile.controllers.js";
 import { getActiveBanners } from "../controllers/admin/banners.controller.js";
+// import {getActiveBanners} from "../controllers/user/banner.controller.js";
+
 
 const router = Router();
 

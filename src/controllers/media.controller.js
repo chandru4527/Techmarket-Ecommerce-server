@@ -1,6 +1,9 @@
+// configs
+import cloudinary from "../config/cloudinary.js";
+
+// utils
 import asyncHandler from "../utils/asyncHandler.js";
 import AppError from "../utils/AppError.js";
-import cloudinary from "../config/cloudinary.js";
 
 const uploadToCloudinary = (file) => {
     return new Promise((resolve, reject) => {
@@ -20,7 +23,15 @@ const uploadToCloudinary = (file) => {
 };
 
 export const uploadMedia = asyncHandler(async (req, res) => {
-    const files = req.files || (req.file ? [req.file] : []);
+    let files = [];
+
+    if (req.file) {
+        files = [req.file];
+    } else if (Array.isArray(req.files)) {
+        files = req.files;
+    } else if (req.files && typeof req.files === "object") {
+        files = Object.values(req.files).flat();
+    }
 
     if (!files.length) {
         throw new AppError("No files uploaded", 400);
@@ -40,6 +51,6 @@ export const uploadMedia = asyncHandler(async (req, res) => {
     return res.status(200).json({
         success: true,
         message: "Media uploaded successfully",
-        result: req.file ? results[0] : results,
+        result: req.file || !Array.isArray(req.files) ? results[0] : results,
     });
 });

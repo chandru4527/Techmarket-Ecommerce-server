@@ -22,10 +22,7 @@ const updateUserSchema = z.object({
         country: z.string().trim().optional(),
     }).optional(),
     dateOfBirth: z.coerce.date({ message: "Invalid date of birth" }).optional(),
-    profileImage: z.object({
-        url: z.string().url("Invalid profile image URL"),
-        publicId: z.string().min(1, "Profile image ID is required"),
-    }).optional(),
+    profileImage: z.string().trim().url("Invalid profile image URL").optional(),
     isActive: z.boolean().optional(),
 }).refine(data => Object.keys(data).length > 0, {
     message: "At least one field is required",

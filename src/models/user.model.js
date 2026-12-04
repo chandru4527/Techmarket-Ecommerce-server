@@ -37,14 +37,8 @@ const userSchema = new Schema(
             default: null,
         },
         profileImage: {
-            url: {
-                type: String,
-                default: "https://res.cloudinary.com/dhlflr2cc/image/upload/v1795960384/prifile2_xtilzh.webp"
-            },
-            publicId: {
-                type: String,
-                default: ""
-            }
+            type: String,
+            default: "https://res.cloudinary.com/dhlflr2cc/image/upload/v1795960384/prifile2_xtilzh.webp"
         },
         address: {
             street: {
