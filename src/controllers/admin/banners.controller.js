@@ -175,19 +175,3 @@ export const deleteBanner = asyncHandler(async (req, res) => {
         result: { banner },
     });
 });
-
-// Get active banners
-export const getActiveBanners = asyncHandler(async (req, res) => {
-    const banners = await Banners.find({ isActive: true })
-        .sort({ order: 1, createdAt: -1 })
-        .select("image title description link order");
-
-    res.status(200).json({
-        success: true,
-        message: "Active banners fetched successfully.",
-        result: {
-            banners,
-            total: banners.length,
-        },
-    });
-});
