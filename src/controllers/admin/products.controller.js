@@ -34,7 +34,7 @@ const productFields = {
         z.number().positive("Discount price must be greater than 0").nullable()
     ),
     stock: z.coerce.number().int("Stock must be a whole number").min(0, "Stock cannot be negative"),
-    specifications: z.record(z.string(), z.string()).optional().default({}),
+    specifications: z.record(z.string(), z.record(z.string(), z.string())).optional().default({}),
     warranty: z.string().trim().optional().default("6 Month Warranty"),
     highlights: z.array(z.string().trim()).optional().default([]),
     tags: z.array(z.string().trim().toLowerCase()).optional().default([]),
@@ -90,7 +90,6 @@ const validateCategory = async (categoryId) => {
 
     return category;
 };
-
 
 // Add product
 export const addProduct = asyncHandler(async (req, res) => {
@@ -243,6 +242,10 @@ export const updateProduct = asyncHandler(async (req, res) => {
     }
 
     Object.assign(product, updates);
+
+    if (updates.specifications !== undefined) {
+        product.markModified("specifications");
+    }
 
     await product.save();
 
