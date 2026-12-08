@@ -4,9 +4,12 @@ import { Router } from "express";
 import { authMiddleware } from "../middleware/auth.middleware.js";
 
 // controllers
-import { updateProfile,updatePassword } from "../controllers/user/profile.controllers.js";
-import { getActiveBanners,getActiveCategories } from "../controllers/user/banner.controller.js";
+import { updateProfile, updatePassword } from "../controllers/user/profile.controllers.js";
+import { getActiveBanners, getActiveCategories } from "../controllers/user/banner.controller.js";
 import { getAllProducts, getProduct } from "../controllers/user/product.controller.js";
+import { addToCart, getCart, updateCartQuantity, removeFromCart, clearCart } from "../controllers/user/cart.controller.js";
+
+import { createRazorpayOrder, verifyRazorpayPayment } from "../controllers/user/orderController.js";
 
 
 const router = Router();
@@ -24,5 +27,18 @@ router.route("/products/:slug").get(getProduct);
 
 // categories
 router.route("/categories").get(getActiveCategories);
+
+// cart
+router.route("/cart")
+    .get(authMiddleware, getCart)
+    .post(authMiddleware, addToCart)
+    .delete(authMiddleware, clearCart);
+router.route("/cart/:id")
+    .patch(authMiddleware, updateCartQuantity)
+    .delete(authMiddleware, removeFromCart);
+
+// orders
+router.post("/orders/create", authMiddleware, createRazorpayOrder);
+router.post("/orders/verify", authMiddleware, verifyRazorpayPayment);
 
 export default router;
