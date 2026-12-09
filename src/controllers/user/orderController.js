@@ -13,143 +13,120 @@ import Products from "../../models/product.model.js";
 import asyncHandler from "../../utils/asyncHandler.js";
 import AppError from "../../utils/AppError.js";
 
-// create razorpay order
+// Create Razorpay Order
 export const createRazorpayOrder = asyncHandler(async (req, res) => {
-    try {
-        console.log("1. CREATE ORDER STARTED");
+    const userId = req.user._id;
+    const user = req.user;
 
-        const userId = req.user._id;
-        const user = req.user;
+    const cart = await Carts.findOne({ user: userId }).populate("items.product");
 
-        console.log("2. USER:", userId);
-
-        const cart = await Carts.findOne({ user: userId })
-            .populate("items.product");
-
-        console.log("3. CART:", cart?._id);
-
-        if (!cart || cart.items.length === 0) {
-            throw new AppError("Your cart is empty", 400);
-        }
-
-        if (
-            !user.address?.street ||
-            !user.address?.city ||
-            !user.address?.state ||
-            !user.address?.pincode
-        ) {
-            throw new AppError("Please update your delivery address", 400);
-        }
-
-        const orderItems = [];
-        let subtotal = 0;
-
-        for (const item of cart.items) {
-            const product = item.product;
-
-            if (!product || !product.isActive) {
-                throw new AppError("One or more products are unavailable", 400);
-            }
-
-            if (product.stock < item.quantity) {
-                throw new AppError(`${product.name} has insufficient stock`, 400);
-            }
-
-            const price =
-                product.discountPrice != null &&
-                    product.discountPrice < product.price
-                    ? product.discountPrice
-                    : product.price;
-
-            const itemSubtotal = price * item.quantity;
-            subtotal += itemSubtotal;
-
-            orderItems.push({
-                product: product._id,
-                name: product.name,
-                image: product.images?.[0]?.url || "",
-                price,
-                quantity: item.quantity,
-                subtotal: itemSubtotal
-            });
-        }
-
-        console.log("4. PRODUCTS VALIDATED");
-
-        const shippingCharge = 0;
-        const discount = 0;
-        const totalAmount = Number(
-            (subtotal + shippingCharge - discount).toFixed(2)
-        );
-
-        if (!Number.isFinite(totalAmount) || totalAmount <= 0) {
-            throw new AppError("Invalid order amount", 400);
-        }
-
-        const orderNumber = `TM${Date.now()}${crypto.randomBytes(3).toString("hex")}`;
-
-        console.log("5. RAZORPAY REQUEST:", {
-            amount: Math.round(totalAmount * 100),
-            currency: "INR"
-        });
-
-        const razorpayOrder = await Razorpay.orders.create({
-            amount: Math.round(totalAmount * 100),
-            currency: "INR",
-            receipt: orderNumber,
-            notes: {
-                userId: userId.toString(),
-                orderNumber
-            }
-        });
-
-        console.log("6. RAZORPAY ORDER CREATED:", razorpayOrder.id);
-
-        const order = await Orders.create({
-            orderNumber,
-            user: userId,
-            items: orderItems,
-            shippingAddress: {
-                name: user.name,
-                mobile: user.mobile,
-                street: user.address.street,
-                city: user.address.city,
-                state: user.address.state,
-                pincode: user.address.pincode,
-                country: user.address.country || "India"
-            },
-            subtotal,
-            shippingCharge,
-            discount,
-            totalAmount,
-            paymentMethod: "razorpay",
-            paymentStatus: "pending",
-            orderStatus: "pending",
-            paymentDetails: {
-                razorpayOrderId: razorpayOrder.id
-            }
-        });
-
-        console.log("7. DATABASE ORDER CREATED:", order._id);
-
-        res.status(201).json({
-            success: true,
-            message: "Payment order created successfully",
-            order,
-            razorpay: {
-                key: process.env.RAZORPAY_KEY_ID,
-                orderId: razorpayOrder.id,
-                amount: razorpayOrder.amount,
-                currency: razorpayOrder.currency
-            }
-        });
-    } catch (error) {
-        console.error("CREATE RAZORPAY ORDER ERROR:", error);
-        throw error;
+    if (!cart || cart.items.length === 0) {
+        throw new AppError("Your cart is empty", 400);
     }
+
+    if (
+        !user.address?.street ||
+        !user.address?.city ||
+        !user.address?.state ||
+        !user.address?.pincode
+    ) {
+        throw new AppError("Please update your delivery address", 400);
+    }
+
+    const orderItems = [];
+    let subtotal = 0;
+
+    for (const item of cart.items) {
+        const product = item.product;
+
+        if (!product || !product.isActive) {
+            throw new AppError("One or more products are unavailable", 400);
+        }
+
+        if (product.stock < item.quantity) {
+            throw new AppError(`${product.name} has insufficient stock`, 400);
+        }
+
+        const price =
+            product.discountPrice != null && product.discountPrice < product.price
+                ? product.discountPrice
+                : product.price;
+
+        const itemSubtotal = price * item.quantity;
+        subtotal += itemSubtotal;
+
+        orderItems.push({
+            product: product._id,
+            name: product.name,
+            image: product.images?.[0]?.url || "",
+            price,
+            quantity: item.quantity,
+            subtotal: itemSubtotal
+        });
+    }
+
+    const shippingCharge = 0;
+    const discount = 0;
+
+    const totalAmount = Number(
+        (subtotal + shippingCharge - discount).toFixed(2)
+    );
+
+    if (!Number.isFinite(totalAmount) || totalAmount <= 0) {
+        throw new AppError("Invalid order amount", 400);
+    }
+
+    const orderNumber = `TM${Date.now()}${crypto.randomBytes(3).toString("hex")}`;
+
+    const razorpayOrder = await Razorpay.orders.create({
+        amount: Math.round(totalAmount * 100),
+        currency: "INR",
+        receipt: orderNumber,
+        notes: {
+            userId: userId.toString(),
+            orderNumber
+        }
+    });
+
+    const order = await Orders.create({
+        orderNumber,
+        user: userId,
+        items: orderItems,
+        shippingAddress: {
+            name: user.name,
+            mobile: user.mobile,
+            street: user.address.street,
+            city: user.address.city,
+            state: user.address.state,
+            pincode: user.address.pincode,
+            country: user.address.country || "India"
+        },
+        subtotal,
+        shippingCharge,
+        discount,
+        totalAmount,
+        paymentMethod: "razorpay",
+        paymentStatus: "pending",
+        orderStatus: "pending",
+        paymentDetails: {
+            razorpayOrderId: razorpayOrder.id
+        }
+    });
+
+    return res.status(201).json({
+        success: true,
+        message: "Payment order created successfully",
+        order,
+        razorpay: {
+            key: process.env.RAZORPAY_KEY_ID,
+            orderId: razorpayOrder.id,
+            amount: razorpayOrder.amount,
+            currency: razorpayOrder.currency
+        }
+    });
 });
 
-// verify razorpay payment
+// Verify Razorpay Payment
 export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
     const userId = req.user._id;
 
@@ -159,16 +136,10 @@ export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
         razorpay_signature
     } = req.body;
 
-    // validate payment details
-    if (
-        !razorpay_order_id ||
-        !razorpay_payment_id ||
-        !razorpay_signature
-    ) {
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
         throw new AppError("Payment details are missing", 400);
     }
 
-    // find order
     const order = await Orders.findOne({
         user: userId,
         "paymentDetails.razorpayOrderId": razorpay_order_id
@@ -178,7 +149,6 @@ export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
         throw new AppError("Order not found", 404);
     }
 
-    // prevent duplicate verification
     if (order.paymentStatus === "paid") {
         return res.status(200).json({
             success: true,
@@ -187,63 +157,82 @@ export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
         });
     }
 
-    // verify signature
+    if (order.paymentStatus !== "pending") {
+        throw new AppError("Order is not pending payment", 400);
+    }
+
+    const secret = process.env.RAZORPAY_KEY_SECRET?.trim();
+
+    if (!secret) {
+        throw new AppError("Razorpay configuration error", 500);
+    }
+
+    // Verify payment signature
     const generatedSignature = crypto
-        .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .createHmac("sha256", secret)
+        .update(`${order.paymentDetails.razorpayOrderId}|${razorpay_payment_id}`)
         .digest("hex");
 
     const signatureBuffer = Buffer.from(generatedSignature, "hex");
     const receivedBuffer = Buffer.from(razorpay_signature, "hex");
 
-    if (
-        signatureBuffer.length !== receivedBuffer.length ||
-        !crypto.timingSafeEqual(signatureBuffer, receivedBuffer)
-    ) {
+    const isSignatureValid =
+        /^[a-f0-9]{64}$/i.test(razorpay_signature) &&
+        signatureBuffer.length === receivedBuffer.length &&
+        crypto.timingSafeEqual(signatureBuffer, receivedBuffer);
+
+    if (!isSignatureValid) {
         throw new AppError("Invalid payment signature", 400);
     }
 
-    // fetch payment from razorpay
-    const payment = await Razorpay.payments.fetch(razorpay_payment_id);
+    // Fetch payment from Razorpay
+    let payment;
 
-    if (
-        payment.order_id !== razorpay_order_id ||
-        payment.status !== "captured"
-    ) {
-        throw new AppError("Payment has not been captured", 400);
+    try {
+        payment = await Razorpay.payments.fetch(razorpay_payment_id);
+    } catch {
+        throw new AppError("Unable to verify Razorpay payment", 502);
     }
 
-    // verify payment amount
+    if (payment.order_id !== order.paymentDetails.razorpayOrderId) {
+        throw new AppError("Payment order mismatch", 400);
+    }
+
+    if (payment.status !== "captured") {
+        throw new AppError(
+            `Payment is not captured. Current status: ${payment.status}`,
+            400
+        );
+    }
+
     if (payment.amount !== Math.round(order.totalAmount * 100)) {
         throw new AppError("Payment amount mismatch", 400);
     }
 
-    // verify currency
     if (payment.currency !== "INR") {
         throw new AppError("Invalid payment currency", 400);
     }
 
-    // database transaction
+    // Start MongoDB transaction
     const session = await mongoose.startSession();
-
     let updatedOrder;
 
     try {
         await session.withTransaction(async () => {
-            // check order again inside transaction
             const currentOrder = await Orders.findOne({
                 _id: order._id,
+                user: userId,
                 paymentStatus: "pending"
             }).session(session);
 
             if (!currentOrder) {
                 throw new AppError(
-                    "Order is already being processed",
+                    "Order is already processed or unavailable",
                     409
                 );
             }
 
-            // reduce product stock
+            // Update product stock
             for (const item of currentOrder.items) {
                 const product = await Products.findOneAndUpdate(
                     {
@@ -257,7 +246,7 @@ export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
                         }
                     },
                     {
-                        new: true,
+                        returnDocument: "after",
                         session
                     }
                 );
@@ -270,7 +259,7 @@ export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
                 }
             }
 
-            // update order payment status
+            // Update order payment status
             updatedOrder = await Orders.findOneAndUpdate(
                 {
                     _id: currentOrder._id,
@@ -286,16 +275,19 @@ export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
                     }
                 },
                 {
-                    new: true,
+                    returnDocument: "after",
                     session
                 }
             );
 
             if (!updatedOrder) {
-                throw new AppError("Unable to update order payment status", 409);
+                throw new AppError(
+                    "Unable to update order payment status",
+                    409
+                );
             }
 
-            // preserve products added after checkout
+            // Update cart
             const cart = await Carts.findOne({
                 user: userId
             }).session(session);
@@ -316,9 +308,7 @@ export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
                     }
                 }
 
-                cart.items = cart.items.filter(
-                    item => item.quantity > 0
-                );
+                cart.items = cart.items.filter(item => item.quantity > 0);
 
                 await cart.save({ session });
             }
@@ -327,9 +317,23 @@ export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
         await session.endSession();
     }
 
-    res.status(200).json({
+    return res.status(200).json({
         success: true,
         message: "Payment verified and order placed successfully",
         order: updatedOrder
+    });
+});
+
+// Get user all orders
+export const getUserOrders = asyncHandler(async (req, res) => {
+    const userId = req.user._id;
+
+    const orders = await Orders.find({ user: userId })
+        .sort({ createdAt: -1 });
+
+    res.status(200).json({
+        success: true,
+        message: "Orders fetched successfully",
+        result: orders
     });
 });

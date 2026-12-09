@@ -6,7 +6,7 @@ import jwt from "jsonwebtoken";
 import Users from "../models/user.model.js";
 
 // config
-// import { firebaseAdminAuth } from "../config/firebaseAdmin.js";
+import { firebaseAdminAuth } from "../config/firebaseAdmin.js";
 
 // utils
 import asyncHandler from "../utils/asyncHandler.js";
@@ -15,7 +15,7 @@ import AppError from "../utils/AppError.js";
 import { userRes } from "../utils/responses.js"
 
 import { generateAccessToken, generateRefreshToken, } from "../utils/generateToken.js";
-import { sendWelcomeEmail } from "../utils/sendEmail.js";
+// import { sendWelcomeEmail } from "../utils/sendEmail.js";
 
 // validation schemas
 const registerSchema = z.object({
@@ -34,7 +34,7 @@ const loginSchema = z.object({
 
 // Configuration environment variables
 const refreshTokenKey = process.env.REFRESH_TOKEN_SECRETKEY;
-const isProduction = process.env.NODE_ENV === "production";
+const isProduction = process.env.NODE_ENV !== "production";
 
 const accessCookieOptions = {
     httpOnly: true,
@@ -161,7 +161,11 @@ export const googleLogin = asyncHandler(async (req, res) => {
 
     const decodedToken = await firebaseAdminAuth.verifyIdToken(idToken);
 
-    const { email, name, picture, uid } = decodedToken;
+    const { email, name, uid, email_verified } = decodedToken;
+
+    if (!email || !email_verified) {
+        throw new AppError("Google email is not verified", 401);
+    }
 
     let user = await Users.findOne({ email });
 
@@ -170,10 +174,20 @@ export const googleLogin = asyncHandler(async (req, res) => {
             name,
             email,
             uid,
-            profileImage: {
-                url: picture,
-            },
+            lastLogin: new Date(),
         });
+    } else {
+        if (!user.isActive) {
+            throw new AppError("Your account has been blocked or deactivated", 403);
+        }
+
+        user.lastLogin = new Date();
+
+        if (!user.uid) {
+            user.uid = uid;
+        }
+
+        await user.save();
     }
 
     const accessToken = generateAccessToken(user._id);
@@ -186,10 +200,6 @@ export const googleLogin = asyncHandler(async (req, res) => {
     res.cookie("refreshToken", refreshToken, {
         ...refreshCookieOptions,
     });
-
-    // sendWelcomeEmail(name, email).catch((error) => {
-    //     console.error("Welcome email failed:", error.message);
-    // });
 
     return res.status(200).json({
         success: true,

@@ -9,7 +9,7 @@ import { getActiveBanners, getActiveCategories } from "../controllers/user/banne
 import { getAllProducts, getProduct } from "../controllers/user/product.controller.js";
 import { addToCart, getCart, updateCartQuantity, removeFromCart, clearCart } from "../controllers/user/cart.controller.js";
 
-import { createRazorpayOrder, verifyRazorpayPayment } from "../controllers/user/orderController.js";
+import { createRazorpayOrder, verifyRazorpayPayment,getUserOrders } from "../controllers/user/orderController.js";
 
 
 const router = Router();
@@ -40,5 +40,6 @@ router.route("/cart/:id")
 // orders
 router.post("/orders/create", authMiddleware, createRazorpayOrder);
 router.post("/orders/verify", authMiddleware, verifyRazorpayPayment);
+router.get("/orders", authMiddleware, getUserOrders);
 
 export default router;
