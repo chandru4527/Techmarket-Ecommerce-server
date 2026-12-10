@@ -7,9 +7,10 @@ import { authMiddleware } from "../middleware/auth.middleware.js";
 import { updateProfile, updatePassword } from "../controllers/user/profile.controllers.js";
 import { getActiveBanners, getActiveCategories } from "../controllers/user/banner.controller.js";
 import { getAllProducts, getProduct } from "../controllers/user/product.controller.js";
+import {getWishlist,toggleWishlist,clearWishlist } from "../controllers/user/wishlist.controller.js";
 import { addToCart, getCart, updateCartQuantity, removeFromCart, clearCart } from "../controllers/user/cart.controller.js";
 
-import { createRazorpayOrder, verifyRazorpayPayment,getUserOrders } from "../controllers/user/orderController.js";
+import { createRazorpayOrder, verifyRazorpayPayment, getUserOrders } from "../controllers/user/order.controller.js";
 
 
 const router = Router();
@@ -27,6 +28,13 @@ router.route("/products/:slug").get(getProduct);
 
 // categories
 router.route("/categories").get(getActiveCategories);
+
+// wishlist
+router.route("/wishlist")
+    .get(authMiddleware, getWishlist)
+    .delete(authMiddleware, clearWishlist);
+router.route("/wishlist/:id")
+    .post(authMiddleware, toggleWishlist);
 
 // cart
 router.route("/cart")

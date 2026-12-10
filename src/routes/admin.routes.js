@@ -4,7 +4,7 @@ import { Router } from "express";
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import { adminMiddleware } from "../middleware/admin.middleware.js";
 
-// import { getDashboardStats } from "../../controllers/admin/dashboard.controller.js";
+import { getDashboardStats } from "../controllers/admin/dashboard.controller.js";
 import { getAllUsers, updateUser, deleteUser } from '../controllers/admin/users.controller.js';
 import { getAllSubAdmins, createSubAdmin, updateSubAdmin, deleteSubAdmin } from "../controllers/admin/subAdmin.controller.js";
 import { getAllProducts, addProduct, updateProduct, deleteProduct } from "../controllers/admin/products.controller.js";
@@ -18,7 +18,7 @@ const router = Router();
 router.use(authMiddleware);
 
 // Dashboard
-// router.route("/dashboard").get(getDashboardStats);
+router.route("/dashboard").get(adminMiddleware("dashboard"), getDashboardStats);
 
 // Users
 router.route("/users").get(adminMiddleware("users"), getAllUsers);
