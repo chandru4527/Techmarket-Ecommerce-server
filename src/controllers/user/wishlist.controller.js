@@ -11,7 +11,13 @@ import asyncHandler from "../../utils/asyncHandler.js";
 export const getWishlist = asyncHandler(async (req, res) => {
     const wishlist = await Wishlists.findOne({
         user: req.user._id
-    }).populate("products");
+    }).populate({
+        path: "products",
+        populate: {
+            path: "category",
+            select: "name slug"
+        }
+    });
 
     res.status(200).json({
         success: true,
