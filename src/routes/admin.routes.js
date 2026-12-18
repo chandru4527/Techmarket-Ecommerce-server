@@ -10,7 +10,8 @@ import { getAllSubAdmins, createSubAdmin, updateSubAdmin, deleteSubAdmin } from 
 import { getAllProducts, addProduct, updateProduct, deleteProduct } from "../controllers/admin/products.controller.js";
 import { addCategory, getAllCategories, updateCategory, deleteCategory } from "../controllers/admin/category.controller.js";
 import { createBanner, getBanners, updateBanner, deleteBanner } from '../controllers/admin/banners.controller.js';
-import { updateProfile, updatePassword } from "../controllers/admin/adminProfile.controller.js"
+import { updateProfile, updatePassword } from "../controllers/admin/adminProfile.controller.js";
+import { getOrders } from "../controllers/admin/orders.controller.js";
 
 const router = Router();
 
@@ -41,6 +42,9 @@ router.route("/products")
 router.route("/products/:id")
     .patch(adminMiddleware("products"), updateProduct)
     .delete(adminMiddleware("products"), deleteProduct);
+
+// orders
+router.route("/orders").get(adminMiddleware("orders"), getOrders);
 
 // categories
 router.route("/categories")

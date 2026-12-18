@@ -6,7 +6,7 @@ import Razorpay from "../../config/razorpay.js";
 
 // models
 import Carts from "../../models/cart.model.js";
-import Orders from "../../models/orderModel.js";
+import Orders from "../../models/order.model.js";
 import Products from "../../models/product.model.js";
 
 // utils

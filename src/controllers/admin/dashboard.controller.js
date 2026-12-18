@@ -1,6 +1,6 @@
 import Users from "../../models/user.model.js";
 import Products from "../../models/product.model.js";
-import Orders from "../../models/orderModel.js";
+import Orders from "../../models/order.model.js";
 
 const getPercentageChange = (current, previous) => {
     if (previous === 0) {
