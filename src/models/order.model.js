@@ -125,6 +125,30 @@ const orderSchema = new Schema({
             default: ""
         }
     },
+    refundDetails: {
+        refundId: {
+            type: String,
+            default: ""
+        },
+        refundAmount: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
+        refundStatus: {
+            type: String,
+            enum: ["none", "pending", "processed", "failed"],
+            default: "none"
+        },
+        reason: {
+            type: String,
+            default: ""
+        },
+        refundedAt: {
+            type: Date,
+            default: null
+        }
+    },
     paidAt: {
         type: Date,
         default: null
@@ -137,6 +161,8 @@ const orderSchema = new Schema({
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ orderStatus: 1 });
 orderSchema.index({ paymentStatus: 1 });
+orderSchema.index({ "paymentDetails.razorpayPaymentId": 1 });
+orderSchema.index({ "refundDetails.refundStatus": 1 });
 
 const Orders = model("Order", orderSchema);
 

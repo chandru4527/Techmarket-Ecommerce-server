@@ -1,4 +1,6 @@
 import { initializeApp, cert } from "firebase-admin/app";
+
+// configs
 import { getAuth } from "firebase-admin/auth";
 
 const firebaseAdmin = initializeApp({

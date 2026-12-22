@@ -4,6 +4,7 @@ import AppError from "../utils/AppError.js";
 
 const connectDB = async () => {
   try {
+    
     const mongoUrl = process.env.MONGODB_URI;
 
     if (!mongoUrl) {
