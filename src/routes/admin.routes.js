@@ -12,6 +12,8 @@ import { addCategory, getAllCategories, updateCategory, deleteCategory } from ".
 import { createBanner, getBanners, updateBanner, deleteBanner } from '../controllers/admin/banners.controller.js';
 import { updateProfile, updatePassword } from "../controllers/admin/adminProfile.controller.js";
 import { getOrders } from "../controllers/admin/orders.controller.js";
+import { getRevenueOverview } from "../controllers/admin/revenue.controller.js";
+import { getTransactions } from "../controllers/admin/transaction.controller.js";
 
 const router = Router();
 
@@ -45,6 +47,10 @@ router.route("/products/:id")
 
 // orders
 router.route("/orders").get(adminMiddleware("orders"), getOrders);
+
+// revenue
+router.route("/revenue").get(adminMiddleware("revenue"), getRevenueOverview);
+router.route("/transactions").get(adminMiddleware("transactions"), getTransactions);
 
 // categories
 router.route("/categories")
